@@ -1,0 +1,38 @@
+#include <Arduino.h>
+#include <Servo.h>
+
+#include "Stepper4.h"
+
+#define MOT_PIN1 2
+#define MOT_PIN2 4
+#define MOT_PIN3 3
+#define MOT_PIN4 5
+#define BTN1_PIN 6
+#define BTN2_PIN 7
+#define SERVO_PIN 8
+#define POT_PIN A0
+
+Stepper4 stepper(MOT_PIN1, MOT_PIN2, MOT_PIN3, MOT_PIN4);
+Servo servo;
+
+void setup() {
+    Serial.begin(115200);
+    pinMode(BTN1_PIN, INPUT_PULLUP);
+    pinMode(BTN2_PIN, INPUT_PULLUP);
+    servo.attach(SERVO_PIN);
+    servo.write(90);
+}
+
+void loop() {
+    servo.writeMicroseconds(map(analogRead(POT_PIN), 0, 1023, 1500, 2000));
+
+    bool b1 = !digitalRead(BTN1_PIN);
+    bool b2 = !digitalRead(BTN2_PIN);
+
+    if (b1 || b2) {
+        if (b1) stepper.setDir(0);
+        else if (b2) stepper.setDir(1);
+        stepper.step();
+        delayMicroseconds(1000000 / 420);
+    }
+}
